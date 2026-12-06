@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { TripList } from '../../components/trip-list/trip-list';
 
 @Component({
@@ -7,4 +8,10 @@ import { TripList } from '../../components/trip-list/trip-list';
     styleUrl: './trip-overview.css',
     imports: [TripList],
 })
-export class TripOverviewPage { }
+export class TripOverviewPage {
+    private router = inject(Router);
+
+    createTrip() {
+        this.router.navigate(['/trip-form']);
+    }
+}

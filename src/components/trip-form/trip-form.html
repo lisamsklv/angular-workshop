@@ -6,14 +6,18 @@
       <span>{{ error.message }}</span>
     }
 }
-
+<br />
 <label for="tripForm-description">Description</label>
 <input id="tripForm-description" type="text" [formField]="tripForm.description" />
-
+<br />
 <label for="tripForm-date">Date</label>
 <input id="tripForm-date" type="text" [formField]="tripForm.date" />
+<br />
 <button type="submit">Submit</button>
+<button type="button" (click)="cancel()">Cancel</button>
 </form>
+
+
 
 
 <p>Your trip begins in {{ tripStart() }}!</p>

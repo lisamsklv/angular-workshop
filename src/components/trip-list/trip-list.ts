@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { TripListItem } from '../trip-list-item/trip-list-item';
-import { Trip, TripService } from '../../services/trip-service';
+import { TripService } from '../../services/trip-service';
 
 @Component({
     selector: 'app-trip-list',
@@ -9,13 +9,12 @@ import { Trip, TripService } from '../../services/trip-service';
     imports: [TripListItem],
 })
 export class TripList implements OnInit {
-    trips: Trip[] = [];
     tripService = inject(TripService);
+    trips = this.tripService.allTrips;
     now: string;
 
     constructor() {
         this.now = '2026-11-16';
-        this.trips = this.tripService.getTrips();
     }
 
     ngOnInit() {

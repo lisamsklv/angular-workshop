@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, Signal, signal, WritableSignal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Trip, TripService } from '../../services/trip-service';
 import { GpsLocation, WeatherServiceTs } from '../../services/weather-service.ts';
 
@@ -13,6 +13,7 @@ export class TripDetailPage implements OnInit {
     tripService = inject(TripService);
     weatherService = inject(WeatherServiceTs);
     private activatedRoute = inject(ActivatedRoute);
+    private router = inject(Router);
     trip: WritableSignal<Trip | undefined> = signal(undefined);
     gps: WritableSignal<GpsLocation | undefined> = signal(undefined);
     tripId = -1;
@@ -20,11 +21,21 @@ export class TripDetailPage implements OnInit {
     ngOnInit() {
         this.activatedRoute.params.subscribe((params) => {
             this.tripId = Number(params['id'] ?? -1);
-            this.trip.set(this.tripService.getTrip(this.tripId));
-            this.weatherService.getGpsCoordinates(this.trip.name)
+            const trip = this.tripService.getTrip(this.tripId);
+            this.trip.set(trip);
+
+            if (!trip) {
+                this.gps.set(undefined);
+                return;
+            }
+            this.weatherService.getGpsCoordinates(trip.name)
                 .subscribe((nextLocation) => {
-                    this.gps.set(nextLocation.results[0]);
-                })
-        })
+                    this.gps.set(nextLocation.results?.[0]);
+                });
+        });
+    }
+    
+    backToOverview(): void {
+        this.router.navigate(['/']);
     }
 }

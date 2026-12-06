@@ -7,30 +7,14 @@ export interface Trip {
   date: string;
 }
 
+const STORAGE_KEY = 'trips';
+
 @Injectable({
   providedIn: 'root',
 })
 export class TripService {
-  private trips = signal<Trip[]>([
-    {
-      id: 1,
-      name: 'Ljubljana',
-      description: 'Lake Bled',
-      date: '2026-10-01',
-    },
-    {
-      id: 2,
-      name: 'Rome',
-      description: 'Trip to Lignano',
-      date: '2026-11-20',
-    },
-    {
-      id: 3,
-      name: 'Berlin',
-      description: 'Trip to Munich',
-      date: '2026-12-22',
-    }
-  ]);
+  private trips = signal<Trip[]>(this.load());
+  readonly allTrips = this.trips.asReadonly();
 
   getTrips(): Trip[] {
     return this.trips();
@@ -40,6 +24,23 @@ export class TripService {
     return this.getTrips().find(trip => trip.id === id);
   }
 
-  addTrip(trip: Trip) { }
-  removeTrip(id: Trip['id']) { }
+  addTrip(trip: Omit<Trip, 'id'>) {
+    const current = this.trips();
+    const nextId = current.length ? Math.max(...current.map(t => t.id)) + 1 : 1;
+    this.update([...current, { ...trip, id: nextId }]);
+  }
+
+  removeTrip(id: Trip['id']) {
+    this.update(this.trips().filter(trip => trip.id !== id));
+  }
+
+  private update(trips: Trip[]) {
+    this.trips.set(trips);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+  }
+
+  private load(): Trip[] {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Trip[]) : [];
+  }
 }
